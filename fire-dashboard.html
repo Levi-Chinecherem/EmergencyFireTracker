@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Fire Response System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .fire-gradient {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53, #ffad5a);
+        }
+        
+        .emergency-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .map-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .fire-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            animation: fireFlicker 1.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes fireFlicker {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            100% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+        
+        .critical { background: #ff4444; box-shadow: 0 0 20px #ff4444; }
+        .high { background: #ff8800; box-shadow: 0 0 15px #ff8800; }
+        .medium { background: #ffbb00; box-shadow: 0 0 10px #ffbb00; }
+        .low { background: #88ff88; box-shadow: 0 0 5px #88ff88; }
+        
+        .sidebar-nav {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-nav:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+        
+        .stats-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* New enhancements */
+        .flame {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: #ff6b00;
+            animation: flicker 0.3s infinite alternate;
+            opacity: 0.8;
+        }
+        
+        @keyframes flicker {
+            0% { opacity: 0.8; transform: scale(1) translateY(0); }
+            100% { opacity: 1; transform: scale(1.2) translateY(-2px); }
+        }
+        
+        .smoke {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(100, 100, 100, 0.3);
+            animation: rise 8s infinite ease-out;
+        }
+        
+        @keyframes rise {
+            0% { transform: translateY(0) scale(0.5); opacity: 0.3; }
+            100% { transform: translateY(-200px) scale(1.5); opacity: 0; }
+        }
+        
+        .weather-icon {
+            animation: float 3s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .incident-feed {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .incident-item {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .wind {
+            position: absolute;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.5);
+            animation: wind 20s infinite linear;
+        }
+        
+        @keyframes wind {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+        
+        .sound-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .sound-control i {
+            font-size: 24px;
+            color: white;
+        }
+        
+        .fire-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 shadow-lg fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-fire text-red-500 text-2xl"></i>
+                    <span class="text-xl font-bold">FireWatch Command</span>
+                    <div class="ml-4 text-sm bg-gray-700 px-2 py-1 rounded flex items-center">
+                        <i class="fas fa-clock mr-2"></i>
+                        <span id="live-clock">00:00:00</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="loginBtn" class="btn-primary px-4 py-2 rounded-lg text-white font-medium">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <button id="signupBtn" class="btn-danger px-4 py-2 rounded-lg text-white font-medium">
+                        <i class="fas fa-user-plus mr-2"></i>Sign Up
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="flex pt-16">
+        <!-- Sidebar -->
+        <div class="w-64 bg-gray-800 min-h-screen fixed">
+            <div class="p-6">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-red-500 rounded-full mx-auto mb-3 flex items-center justify-center">
+                        <i class="fas fa-fire text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold" id="userRole">Guest User</h3>
+                    <p class="text-gray-400 text-sm" id="userStatus">Not Logged In</p>
+                </div>
+                
+                <nav class="space-y-2">
+                    <a href="#" class="sidebar-nav flex items-center space-x-3 px-4 py-3 rounded-lg" onclick="showDashboard()">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="sidebar-nav flex items-center space-x-3 px-4 py-3 rounded-lg" onclick="showMap()">
+                        <i class="fas fa-map"></i>
+                        <span>Fire Map</span>
+                    </a>
+                    <a href="#" class="sidebar-nav flex items-center space-x-3 px-4 py-3 rounded-lg" onclick="showAlerts()">
+                        <i class="fas fa-bell"></i>
+                        <span>Alerts</span>
+                    </a>
+                    <a href="#" class="sidebar-nav flex items-center space-x-3 px-4 py-3 rounded-lg" onclick="showReports()">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                    <div id="adminMenu" class="hidden">
+                        <a href="#" class="sidebar-nav flex items-center space-x-3 px-4 py-3 rounded-lg" onclick="showAdminPanel()">
+                            <i class="fas fa-cogs"></i>
+                            <span>Admin Panel</span>
+                        </a>
+                    </div>
+                </nav>
+                
+                <!-- Live Incident Feed -->
+                <div class="mt-8">
+                    <h3 class="text-md font-semibold mb-2">Live Incidents</h3>
+                    <div id="incidentFeed" class="incident-feed space-y-2">
+                        <!-- Incidents will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-64">
+            <div class="p-6">
+                <!-- Dashboard View -->
+                <div id="dashboardView" class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <h1 class="text-3xl font-bold">Emergency Response Dashboard</h1>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full emergency-pulse"></div>
+                            <span class="text-green-500 font-medium">System Online</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="stats-card p-6 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400">Active Fires</p>
+                                    <p class="text-3xl font-bold text-red-500" id="activeFires">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-fire text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card p-6 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400">Critical Alerts</p>
+                                    <p class="text-3xl font-bold text-yellow-500" id="criticalAlerts">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card p-6 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400">Units Deployed</p>
+                                    <p class="text-3xl font-bold text-blue-500" id="unitsDeployed">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-truck text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card p-6 rounded-xl">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-400">Response Time</p>
+                                    <p class="text-3xl font-bold text-green-500" id="responseTime">0m</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-clock text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Alerts -->
+                    <div class="glass-effect p-6 rounded-xl">
+                        <h2 class="text-xl font-bold mb-4">Recent Fire Alerts</h2>
+                        <div id="recentAlerts" class="space-y-3">
+                            <div class="bg-gray-800 p-4 rounded-lg">
+                                <p class="text-gray-400">No recent alerts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map View -->
+                <div id="mapView" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h1 class="text-3xl font-bold">Fire Outbreak Map</h1>
+                        <div class="flex items-center space-x-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-red-500 rounded-full"></div>
+                                <span class="text-sm">Critical</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-orange-500 rounded-full"></div>
+                                <span class="text-sm">High</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-yellow-500 rounded-full"></div>
+                                <span class="text-sm">Medium</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                <span class="text-sm">Low</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-effect p-6 rounded-xl">
+                        <div id="fireMap" class="map-container h-96 rounded-lg relative">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <p class="text-white text-lg">Interactive Fire Map</p>
+                            </div>
+                            
+                            <!-- Weather Display -->
+                            <div class="absolute top-4 right-4 bg-gray-800 bg-opacity-50 p-3 rounded-lg flex items-center">
+                                <i class="fas fa-wind weather-icon mr-2"></i>
+                                <span id="weather-info">Wind: 15 km/h SW</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Panel -->
+                <div id="adminView" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h1 class="text-3xl font-bold">Admin Panel</h1>
+                        <button id="addFireBtn" class="btn-danger px-6 py-3 rounded-lg text-white font-medium">
+                            <i class="fas fa-plus mr-2"></i>Add Fire Outbreak
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-effect p-6 rounded-xl">
+                            <h2 class="text-xl font-bold mb-4">Fire Outbreak Management</h2>
+                            <div id="fireOutbreaks" class="space-y-3">
+                                <!-- Fire outbreaks will be populated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect p-6 rounded-xl">
+                            <h2 class="text-xl font-bold mb-4">System Settings</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Response Time Target (minutes)</label>
+                                    <input type="number" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" value="5">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Alert Threshold</label>
+                                    <select class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                                        <option>Critical</option>
+                                        <option>High</option>
+                                        <option>Medium</option>
+                                        <option>Low</option>
+                                    </select>
+                                </div>
+                                <button class="btn-primary w-full py-2 rounded-lg">Update Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sound Control -->
+    <div class="sound-control" id="soundControl">
+        <i class="fas fa-volume-up"></i>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 modal-backdrop">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-effect p-8 rounded-xl w-full max-w-md">
+                <div class="text-center mb-6">
+                    <i class="fas fa-fire text-red-500 text-4xl mb-4"></i>
+                    <h2 class="text-2xl font-bold">Login to FireWatch</h2>
+                </div>
+                
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="loginEmail" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Password</label>
+                        <input type="password" id="loginPassword" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Role</label>
+                        <select id="loginRole" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                            <option value="firefighter">Firefighter</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-lg font-medium">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <button id="closeLoginModal" class="text-gray-400 hover:text-white">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="hidden fixed inset-0 z-50 modal-backdrop">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-effect p-8 rounded-xl w-full max-w-md">
+                <div class="text-center mb-6">
+                    <i class="fas fa-user-plus text-blue-500 text-4xl mb-4"></i>
+                    <h2 class="text-2xl font-bold">Join FireWatch</h2>
+                </div>
+                
+                <form id="signupForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Full Name</label>
+                        <input type="text" id="signupName" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="signupEmail" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Password</label>
+                        <input type="password" id="signupPassword" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Role</label>
+                        <select id="signupRole" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                            <option value="firefighter">Firefighter</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Badge Number</label>
+                        <input type="text" id="signupBadge" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" required>
+                    </div>
+                    <button type="submit" class="btn-danger w-full py-3 rounded-lg font-medium">
+                        <i class="fas fa-user-plus mr-2"></i>Sign Up
+                    </button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <button id="closeSignupModal" class="text-gray-400 hover:text-white">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Fire Modal -->
+    <div id="addFireModal" class="hidden fixed inset-0 z-50 modal-backdrop">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-effect p-8 rounded-xl w-full max-w-md">
+                <div class="text-center mb-6">
+                    <i class="fas fa-fire text-red-500 text-4xl mb-4"></i>
+                    <h2 class="text-2xl font-bold">Add Fire Outbreak</h2>
+                </div>
+                
+                <form id="addFireForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Location</label>
+                        <input type="text" id="fireLocation" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Severity</label>
+                        <select id="fireSeverity" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2">
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">X Position (%)</label>
+                            <input type="number" id="fireX" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" min="0" max="100" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Y Position (%)</label>
+                            <input type="number" id="fireY" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" min="0" max="100" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Description</label>
+                        <textarea id="fireDescription" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn-danger w-full py-3 rounded-lg font-medium">
+                        <i class="fas fa-plus mr-2"></i>Add Fire Outbreak
+                    </button>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <button id="closeAddFireModal" class="text-gray-400 hover:text-white">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fire Details Modal -->
+    <div id="fireDetailsModal" class="hidden fixed inset-0 z-50 modal-backdrop">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="glass-effect p-8 rounded-xl w-full max-w-lg">
+                <div class="text-center mb-6">
+                    <i class="fas fa-fire text-red-500 text-4xl mb-4"></i>
+                    <h2 class="text-2xl font-bold">Fire Outbreak Details</h2>
+                </div>
+                
+                <div id="fireDetailsContent" class="space-y-4">
+                    <!-- Fire details will be populated here -->
+                </div>
+                
+                <div class="text-center mt-6">
+                    <button id="closeFireDetailsModal" class="btn-primary px-6 py-2 rounded-lg">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio for ambient sounds -->
+    <audio id="ambientSound" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-ambience-of-a-busy-command-center-437.mp3" type="audio/mp3">
+    </audio>
+    
+    <audio id="alertSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        // Mock database
+        let database = {
+            users: [
+                { id: 1, name: "John Doe", email: "admin@firewatch.com", role: "admin", badge: "ADM001" },
+                { id: 2, name: "Jane Smith", email: "firefighter@firewatch.com", role: "firefighter", badge: "FF001" }
+            ],
+            fires: [
+                {
+                    id: 1,
+                    location: "Downtown Plaza",
+                    severity: "critical",
+                    x: 30,
+                    y: 40,
+                    description: "Large building fire with multiple floors affected",
+                    timestamp: new Date().toISOString(),
+                    status: "active"
+                },
+                {
+                    id: 2,
+                    location: "Industrial District",
+                    severity: "high",
+                    x: 70,
+                    y: 60,
+                    description: "Warehouse fire spreading rapidly",
+                    timestamp: new Date().toISOString(),
+                    status: "active"
+                }
+            ]
+        };
+
+        let currentUser = null;
+        let currentView = 'dashboard';
+        let soundEnabled = true;
+        let incidentCounter = 1;
+        let weatherConditions = [
+            { type: 'sunny', icon: 'fa-sun', text: 'Clear skies' },
+            { type: 'cloudy', icon: 'fa-cloud', text: 'Partly cloudy' },
+            { type: 'windy', icon: 'fa-wind', text: 'Windy conditions' },
+            { type: 'stormy', icon: 'fa-cloud-showers-heavy', text: 'Stormy weather' }
+        ];
+        let currentWeather = weatherConditions[0];
+
+        // Initialize the system
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+            renderFireMap();
+            updateLiveClock();
+            startAmbientSound();
+            createEnvironmentalEffects();
+            updateIncidentFeed();
+            
+            // Modal handlers
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                document.getElementById('loginModal').classList.remove('hidden');
+            });
+            
+            document.getElementById('signupBtn').addEventListener('click', () => {
+                document.getElementById('signupModal').classList.remove('hidden');
+            });
+            
+            document.getElementById('closeLoginModal').addEventListener('click', () => {
+                document.getElementById('loginModal').classList.add('hidden');
+            });
+            
+            document.getElementById('closeSignupModal').addEventListener('click', () => {
+                document.getElementById('signupModal').classList.add('hidden');
+            });
+            
+            document.getElementById('addFireBtn').addEventListener('click', () => {
+                document.getElementById('addFireModal').classList.remove('hidden');
+            });
+            
+            document.getElementById('closeAddFireModal').addEventListener('click', () => {
+                document.getElementById('addFireModal').classList.add('hidden');
+            });
+            
+            document.getElementById('closeFireDetailsModal').addEventListener('click', () => {
+                document.getElementById('fireDetailsModal').classList.add('hidden');
+            });
+            
+            // Sound control
+            document.getElementById('soundControl').addEventListener('click', toggleSound);
+            
+            // Form handlers
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('signupForm').addEventListener('submit', handleSignup);
+            document.getElementById('addFireForm').addEventListener('submit', handleAddFire);
+        });
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const role = document.getElementById('loginRole').value;
+            
+            const user = database.users.find(u => u.email === email && u.role === role);
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('userRole').textContent = user.role === 'admin' ? 'Administrator' : 'Firefighter';
+                document.getElementById('userStatus').textContent = `Badge: ${user.badge}`;
+                
+                if (user.role === 'admin') {
+                    document.getElementById('adminMenu').classList.remove('hidden');
+                }
+                
+                document.getElementById('loginModal').classList.add('hidden');
+                document.getElementById('loginBtn').innerHTML = '<i class="fas fa-sign-out-alt mr-2"></i>Logout';
+                document.getElementById('loginBtn').onclick = logout;
+                document.getElementById('signupBtn').classList.add('hidden');
+                
+                showNotification('Login successful!', 'success');
+            } else {
+                showNotification('Invalid credentials!', 'error');
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const role = document.getElementById('signupRole').value;
+            const badge = document.getElementById('signupBadge').value;
+            
+            const newUser = {
+                id: database.users.length + 1,
+                name,
+                email,
+                role,
+                badge
+            };
+            
+            database.users.push(newUser);
+            document.getElementById('signupModal').classList.add('hidden');
+            showNotification('Account created successfully!', 'success');
+        }
+
+        function handleAddFire(e) {
+            e.preventDefault();
+            const location = document.getElementById('fireLocation').value;
+            const severity = document.getElementById('fireSeverity').value;
+            const x = parseInt(document.getElementById('fireX').value);
+            const y = parseInt(document.getElementById('fireY').value);
+            const description = document.getElementById('fireDescription').value;
+            
+            const newFire = {
+                id: database.fires.length + 1,
+                location,
+                severity,
+                x,
+                y,
+                description,
+                timestamp: new Date().toISOString(),
+                status: 'active'
+            };
+            
+            database.fires.push(newFire);
+            document.getElementById('addFireModal').classList.add('hidden');
+            document.getElementById('addFireForm').reset();
+            
+            updateDashboard();
+            renderFireMap();
+            renderAdminPanel();
+            
+            showNotification('Fire outbreak added successfully!', 'success');
+            
+            // Add to incident feed
+            addIncident(`New fire reported at ${location} (${severity})`);
+            
+            // Play alert sound if enabled
+            if (soundEnabled && severity === 'critical') {
+                document.getElementById('alertSound').play();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('userRole').textContent = 'Guest User';
+            document.getElementById('userStatus').textContent = 'Not Logged In';
+            document.getElementById('adminMenu').classList.add('hidden');
+            document.getElementById('loginBtn').innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Login';
+            document.getElementById('loginBtn').onclick = () => {
+                document.getElementById('loginModal').classList.remove('hidden');
+            };
+            document.getElementById('signupBtn').classList.remove('hidden');
+            showDashboard();
+        }
+
+        function showDashboard() {
+            hideAllViews();
+            document.getElementById('dashboardView').classList.remove('hidden');
+            currentView = 'dashboard';
+        }
+
+        function showMap() {
+            hideAllViews();
+            document.getElementById('mapView').classList.remove('hidden');
+            currentView = 'map';
+        }
+
+        function showAdminPanel() {
+            if (currentUser && currentUser.role === 'admin') {
+                hideAllViews();
+                document.getElementById('adminView').classList.remove('hidden');
+                renderAdminPanel();
+                currentView = 'admin';
+            } else {
+                showNotification('Admin access required!', 'error');
+            }
+        }
+
+        function showAlerts() {
+            hideAllViews();
+            document.getElementById('dashboardView').classList.remove('hidden');
+            currentView = 'alerts';
+        }
+
+        function showReports() {
+            hideAllViews();
+            document.getElementById('dashboardView').classList.remove('hidden');
+            currentView = 'reports';
+        }
+
+        function hideAllViews() {
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('mapView').classList.add('hidden');
+            document.getElementById('adminView').classList.add('hidden');
+        }
+
+        function updateDashboard() {
+            const activeFires = database.fires.filter(f => f.status === 'active').length;
+            const criticalFires = database.fires.filter(f => f.severity === 'critical' && f.status === 'active').length;
+            const avgResponseTime = Math.floor(Math.random() * 10) + 5; // Mock response time
+            const unitsDeployed = activeFires * 2; // Mock units deployed
+
+            document.getElementById('activeFires').textContent = activeFires;
+            document.getElementById('criticalAlerts').textContent = criticalFires;
+            document.getElementById('responseTime').textContent = `${avgResponseTime}m`;
+            document.getElementById('unitsDeployed').textContent = unitsDeployed;
+
+            // Update recent alerts
+            const recentAlerts = document.getElementById('recentAlerts');
+            recentAlerts.innerHTML = '';
+
+            if (database.fires.length === 0) {
+                recentAlerts.innerHTML = '<div class="bg-gray-800 p-4 rounded-lg"><p class="text-gray-400">No recent alerts</p></div>';
+            } else {
+                database.fires.slice(-5).reverse().forEach(fire => {
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'bg-gray-800 p-4 rounded-lg border-l-4 border-red-500';
+                    alertDiv.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-white">${fire.location}</h3>
+                                <p class="text-gray-400 text-sm">${fire.description}</p>
+                                <p class="text-xs text-gray-500 mt-1">${new Date(fire.timestamp).toLocaleString()}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2 py-1 rounded text-xs font-medium ${getSeverityClass(fire.severity)}">${fire.severity.toUpperCase()}</span>
+                                <span class="px-2 py-1 rounded text-xs font-medium ${fire.status === 'active' ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}">${fire.status.toUpperCase()}</span>
+                            </div>
+                        </div>
+                    `;
+                    recentAlerts.appendChild(alertDiv);
+                });
+            }
+        }
+
+        function renderFireMap() {
+            const mapContainer = document.getElementById('fireMap');
+            
+            // Clear existing markers
+            const existingMarkers = mapContainer.querySelectorAll('.fire-marker');
+            existingMarkers.forEach(marker => marker.remove());
+            
+            // Clear flames and smoke
+            const flames = mapContainer.querySelectorAll('.flame');
+            flames.forEach(flame => flame.remove());
+            const smoke = mapContainer.querySelectorAll('.smoke');
+            smoke.forEach(smoke => smoke.remove());
+
+            // Add fire markers
+            database.fires.forEach(fire => {
+                if (fire.status === 'active') {
+                    const marker = document.createElement('div');
+                    marker.className = `fire-marker ${fire.severity}`;
+                    marker.style.left = `${fire.x}%`;
+                    marker.style.top = `${fire.y}%`;
+                    marker.onclick = () => showFireDetails(fire);
+                    marker.title = `${fire.location} - ${fire.severity.toUpperCase()}`;
+                    mapContainer.appendChild(marker);
+                    
+                    // Add flame animation for critical and high fires
+                    if (fire.severity === 'critical' || fire.severity === 'high') {
+                        for (let i = 0; i < 5; i++) {
+                            const flame = document.createElement('div');
+                            flame.className = 'flame';
+                            flame.style.left = `${fire.x}%`;
+                            flame.style.top = `${fire.y}%`;
+                            flame.style.transform = `translate(${Math.random() * 20 - 10}px, ${Math.random() * 20 - 10}px)`;
+                            mapContainer.appendChild(flame);
+                        }
+                        
+                        // Add smoke for critical fires
+                        if (fire.severity === 'critical') {
+                            for (let i = 0; i < 3; i++) {
+                                const smoke = document.createElement('div');
+                                smoke.className = 'smoke';
+                                smoke.style.left = `${fire.x}%`;
+                                smoke.style.top = `${fire.y}%`;
+                                smoke.style.animationDelay = `${i * 2}s`;
+                                mapContainer.appendChild(smoke);
+                            }
+                        }
+                    }
+                    
+                    // Add tooltip on hover
+                    marker.addEventListener('mouseenter', (e) => {
+                        const tooltip = document.createElement('div');
+                        tooltip.className = 'fire-tooltip';
+                        tooltip.textContent = `${fire.location} (${fire.severity})`;
+                        tooltip.style.left = `${fire.x}%`;
+                        tooltip.style.top = `${fire.y - 5}%`;
+                        tooltip.style.transform = 'translate(-50%, -100%)';
+                        tooltip.style.opacity = '1';
+                        mapContainer.appendChild(tooltip);
+                        marker.tooltip = tooltip;
+                    });
+                    
+                    marker.addEventListener('mouseleave', (e) => {
+                        if (marker.tooltip) {
+                            marker.tooltip.remove();
+                        }
+                    });
+                }
+            });
+            
+            // Update weather info
+            document.getElementById('weather-info').textContent = currentWeather.text;
+        }
+
+        function showFireDetails(fire) {
+            const content = document.getElementById('fireDetailsContent');
+            content.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h3 class="font-bold text-lg mb-2">${fire.location}</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-gray-400 text-sm">Severity</p>
+                                <span class="px-2 py-1 rounded text-xs font-medium ${getSeverityClass(fire.severity)}">${fire.severity.toUpperCase()}</span>
+                            </div>
+                            <div>
+                                <p class="text-gray-400 text-sm">Status</p>
+                                <span class="px-2 py-1 rounded text-xs font-medium ${fire.status === 'active' ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}">${fire.status.toUpperCase()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h4 class="font-medium mb-2">Description</h4>
+                        <p class="text-gray-300">${fire.description}</p>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h4 class="font-medium mb-2">Timeline</h4>
+                        <p class="text-gray-300 text-sm">Reported: ${new Date(fire.timestamp).toLocaleString()}</p>
+                        <p class="text-gray-300 text-sm">Response Time: ${Math.floor(Math.random() * 10) + 5} minutes</p>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg">
+                        <h4 class="font-medium mb-2">Coordinates</h4>
+                        <p class="text-gray-300 text-sm">X: ${fire.x}%, Y: ${fire.y}%</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('fireDetailsModal').classList.remove('hidden');
+        }
+
+        function renderAdminPanel() {
+            const fireOutbreaks = document.getElementById('fireOutbreaks');
+            fireOutbreaks.innerHTML = '';
+
+            if (database.fires.length === 0) {
+                fireOutbreaks.innerHTML = '<div class="bg-gray-800 p-4 rounded-lg"><p class="text-gray-400">No fire outbreaks recorded</p></div>';
+                return;
+            }
+
+            database.fires.forEach(fire => {
+                const fireDiv = document.createElement('div');
+                fireDiv.className = 'bg-gray-800 p-4 rounded-lg border-l-4 border-red-500';
+                fireDiv.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-white">${fire.location}</h3>
+                            <p class="text-gray-400 text-sm">${fire.description}</p>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <span class="px-2 py-1 rounded text-xs font-medium ${getSeverityClass(fire.severity)}">${fire.severity.toUpperCase()}</span>
+                                <span class="px-2 py-1 rounded text-xs font-medium ${fire.status === 'active' ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}">${fire.status.toUpperCase()}</span>
+                                <span class="text-xs text-gray-500">ID: ${fire.id}</span>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="toggleFireStatus(${fire.id})" class="btn-primary px-3 py-1 text-xs rounded">
+                                ${fire.status === 'active' ? 'Resolve' : 'Reactivate'}
+                            </button>
+                            <button onclick="deleteFire(${fire.id})" class="btn-danger px-3 py-1 text-xs rounded">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+                fireOutbreaks.appendChild(fireDiv);
+            });
+        }
+
+        function toggleFireStatus(fireId) {
+            const fire = database.fires.find(f => f.id === fireId);
+            if (fire) {
+                fire.status = fire.status === 'active' ? 'resolved' : 'active';
+                updateDashboard();
+                renderFireMap();
+                renderAdminPanel();
+                showNotification(`Fire ${fire.status === 'active' ? 'reactivated' : 'resolved'} successfully!`, 'success');
+                
+                // Add to incident feed
+                const action = fire.status === 'active' ? 'reactivated' : 'resolved';
+                addIncident(`Fire at ${fire.location} has been ${action}`);
+            }
+        }
+
+        function deleteFire(fireId) {
+            if (confirm('Are you sure you want to delete this fire outbreak?')) {
+                const fire = database.fires.find(f => f.id === fireId);
+                database.fires = database.fires.filter(f => f.id !== fireId);
+                updateDashboard();
+                renderFireMap();
+                renderAdminPanel();
+                showNotification('Fire outbreak deleted successfully!', 'success');
+                
+                // Add to incident feed
+                addIncident(`Fire at ${fire.location} has been deleted from system`);
+            }
+        }
+
+        function getSeverityClass(severity) {
+            switch(severity) {
+                case 'critical': return 'bg-red-500 text-white';
+                case 'high': return 'bg-orange-500 text-white';
+                case 'medium': return 'bg-yellow-500 text-black';
+                case 'low': return 'bg-green-500 text-white';
+                default: return 'bg-gray-500 text-white';
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 z-50 p-4 rounded-lg shadow-lg ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        // New enhancement functions
+        function updateLiveClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString();
+            document.getElementById('live-clock').textContent = timeStr;
+            setTimeout(updateLiveClock, 1000);
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const soundControl = document.getElementById('soundControl');
+            if (soundEnabled) {
+                soundControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+                document.getElementById('ambientSound').play();
+            } else {
+                soundControl.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                document.getElementById('ambientSound').pause();
+            }
+        }
+        
+        function startAmbientSound() {
+            const ambientSound = document.getElementById('ambientSound');
+            ambientSound.volume = 0.3;
+            ambientSound.play().catch(e => console.log("Audio play prevented by browser policy"));
+        }
+        
+        function createEnvironmentalEffects() {
+            const mapContainer = document.getElementById('fireMap');
+            
+            // Create wind lines
+            for (let i = 0; i < 5; i++) {
+                const wind = document.createElement('div');
+                wind.className = 'wind';
+                wind.style.top = `${Math.random() * 100}%`;
+                wind.style.width = `${Math.random() * 30 + 20}%`;
+                wind.style.animationDuration = `${Math.random() * 10 + 15}s`;
+                mapContainer.appendChild(wind);
+            }
+        }
+        
+        function updateIncidentFeed() {
+            // Add initial incidents
+            addIncident("System initialized and operational");
+            addIncident("Weather monitoring activated");
+            addIncident("All units on standby");
+            
+            // Simulate ongoing incidents
+            setInterval(() => {
+                const incidents = [
+                    "Unit 5 dispatched to minor structure fire",
+                    "Weather conditions changing to partly cloudy",
+                    "New sensor installed in District 3",
+                    "Firefighter shift change completed",
+                    "System maintenance performed",
+                    "Training exercise scheduled for tomorrow",
+                    "Equipment check completed - all systems operational"
+                ];
+                
+                if (Math.random() > 0.7) {
+                    addIncident(incidents[Math.floor(Math.random() * incidents.length)]);
+                }
+            }, 15000);
+        }
+        
+        function addIncident(text) {
+            const feed = document.getElementById('incidentFeed');
+            const incidentItem = document.createElement('div');
+            incidentItem.className = 'incident-item bg-gray-700 p-2 rounded text-sm flex items-start';
+            incidentItem.innerHTML = `
+                <div class="w-2 h-2 bg-red-500 rounded-full mt-1.5 mr-2"></div>
+                <div>
+                    <span class="text-gray-400 text-xs">INCIDENT #${incidentCounter++}</span>
+                    <p>${text}</p>
+                </div>
+            `;
+            
+            feed.insertBefore(incidentItem, feed.firstChild);
+            
+            // Limit to 15 items
+            if (feed.children.length > 15) {
+                feed.removeChild(feed.lastChild);
+            }
+        }
+        
+        // Change weather periodically
+        setInterval(() => {
+            currentWeather = weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+            const weatherIcon = document.querySelector('#fireMap .fa-wind');
+            if (weatherIcon) {
+                weatherIcon.className = `fas ${currentWeather.icon} weather-icon`;
+            }
+            
+            if (document.getElementById('weather-info')) {
+                document.getElementById('weather-info').textContent = currentWeather.text;
+            }
+        }, 30000);
+
+        // Auto-refresh dashboard every 30 seconds
+        setInterval(() => {
+            if (currentView === 'dashboard') {
+                updateDashboard();
+            }
+            if (currentView === 'map') {
+                renderFireMap();
+            }
+        }, 30000);
+
+        // Simulate real-time updates
+        setInterval(() => {
+            // Randomly update fire status or add new fires for demo
+            if (Math.random() < 0.1 && database.fires.length > 0) {
+                const randomFire = database.fires[Math.floor(Math.random() * database.fires.length)];
+                if (randomFire.status === 'active') {
+                    // Simulate fire being resolved
+                    randomFire.status = 'resolved';
+                    updateDashboard();
+                    renderFireMap();
+                    if (currentView === 'admin') {
+                        renderAdminPanel();
+                    }
+                    
+                    // Add to incident feed
+                    addIncident(`Fire at ${randomFire.location} has been contained`);
+                }
+            }
+            
+            // Simulate new fire outbreaks
+            if (Math.random() < 0.05) {
+                const locations = [
+                    "Forest Preserve", "Residential Area", "Commercial District", 
+                    "Industrial Park", "Rural Outskirts", "Recreational Zone"
+                ];
+                const severities = ["low", "medium", "high", "critical"];
+                
+                const newFire = {
+                    id: database.fires.length + 1,
+                    location: locations[Math.floor(Math.random() * locations.length)],
+                    severity: severities[Math.floor(Math.random() * severities.length)],
+                    x: Math.floor(Math.random() * 80 + 10),
+                    y: Math.floor(Math.random() * 80 + 10),
+                    description: "Automatically detected fire outbreak",
+                    timestamp: new Date().toISOString(),
+                    status: 'active'
+                };
+                
+                database.fires.push(newFire);
+                updateDashboard();
+                renderFireMap();
+                if (currentView === 'admin') {
+                    renderAdminPanel();
+                }
+                
+                // Add to incident feed
+                addIncident(`New fire detected at ${newFire.location} (${newFire.severity})`);
+                
+                // Play alert sound if critical
+                if (soundEnabled && newFire.severity === 'critical') {
+                    document.getElementById('alertSound').play();
+                }
+            }
+        }, 60000); // Check every minute
+    </script>
+</body>
+</html>
